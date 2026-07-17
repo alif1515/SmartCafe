@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Cafe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e6d5c3 0%, #c3a995 100%);
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .btn-coffee {
+            background-color: #6f4e37;
+            color: white;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-coffee:hover {
+            background-color: #523928;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .brand-icon {
+            font-size: 3.5rem;
+            color: #6f4e37;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center">
+
+    <div class="card login-card p-4 text-center" style="width: 380px;">
+        <div class="mb-3">
+            <i class="fa-solid fa-mug-hot brand-icon animate__animated animate__bounceIn"></i>
+        </div>
+        <h3 class="fw-bold text-dark mb-1">Smart Cafe</h3>
+        <p class="text-muted small mb-4">Silakan masuk untuk memesan menu favorit Anda</p>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'danger' else 'danger' }} text-center p-2 small border-0 rounded-3 mb-3">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/login" method="POST" class="text-start">
+            <div class="mb-3">
+                <label for="username" class="form-label text-secondary small fw-bold">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-user"></i></span>
+                    <input type="text" name="username" id="username" class="form-control border-start-0 ps-0" required placeholder="admin / user">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label text-secondary small fw-bold">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" name="password" id="password" class="form-control border-start-0 ps-0" required placeholder="••••••••">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-coffee w-100 py-2.5 fw-bold shadow-sm">Masuk <i class="fa-solid fa-right-to-bracket ms-2"></i></button>
+        </form>
+        
+        <p class="text-center mt-4 small text-muted">Belum punya akun? <a href="/register" class="text-decoration-none fw-bold" style="color: #6f4e37;">Daftar di sini</a></p>
+    </div>
+
+</body>
+</html>

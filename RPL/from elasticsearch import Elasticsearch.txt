@@ -1,0 +1,111 @@
+from elasticsearch import Elasticsearch
+import re
+
+# =========================
+# CONFIG
+# =========================
+ES_HOST = "http://10.61.3.198:9200"
+INDEX_NAME = ".ds-mekaar_log_2026.04.29-2026.04.28-000001"
+
+
+FILTER_STRING = "EXEC ADD_PERSETUJUAN_PEMBIAYAAN"
+
+EXEC_REGEX = r"(EXEC\s+ADD_PENCAIRAN_PREPARE[\s\S]*?@@PostStatus\s*=\s*'?[^,\n\r]*'?)"
+ID_PROSPEK_REGEX = r"@ID_Prospek\s*=\s*'?([0-9]+)'?"
+
+BATCH_SIZE = 500
+
+# =========================
+# CONNECT
+# =========================
+es = Elasticsearch([ES_HOST])
+
+# =========================
+# QUERY
+# =========================
+query = {
+    "query": {
+        "bool": {
+            "must": [
+                # {"match_phrase": {"message": "PostPencairan022EXEC"}},
+                {"match_phrase": {"message": "UI:Database Error Occurred.Please Contact Administrator"}}
+            ],
+            "filter": {
+                "range": {
+                    "@timestamp": {
+                        "gte": "2026-04-29T12:00:00+07:00",
+                        "lte": "2026-04-29T18:59:59+07:00"
+                    }
+                }
+            }   
+        }
+    }
+}
+
+results = []
+
+# =========================
+# FIRST SEARCH
+# =========================
+response = es.search(
+    index=INDEX_NAME,
+    body=query,
+    scroll="2m",
+    size=BATCH_SIZE
+)
+
+scroll_id = response["_scroll_id"]
+
+total = response["hits"]["total"]["value"]
+print("Total data:", total)
+
+# =========================
+# LOOP SCROLL
+# =========================
+while True:
+
+    hits = response["hits"]["hits"]
+    print(hits)
+    if not hits:
+        break
+
+    for hit in hits:
+
+        message = hit["_source"].get("message", "")
+
+        if FILTER_STRING in message:
+
+            exec_match = re.search(EXEC_REGEX, message, re.DOTALL)
+            id_match = re.search(ID_PROSPEK_REGEX, message)
+
+            if exec_match:
+
+                exec_text = exec_match.group(1)
+                id_prospek = id_match.group(1) if id_match else "UNKNOWN"
+
+                results.append(
+                    f"\n====================\n"
+                    f"ID Prospek: {id_prospek}\n\n"
+                    f"{exec_text}\n"
+                )
+
+    print("Batch processed:", len(hits))
+
+    response = es.scroll(
+        scroll_id=scroll_id,
+        scroll="2m"
+    )
+
+    scroll_id = response["_scroll_id"]
+
+# =========================
+# SAVE FILE
+# =========================
+output_file = "hasil_exec_pencairan_nonodc_ingest.txt"
+
+with open(output_file, "w", encoding="utf-8") as f:
+    f.writelines(results)
+
+print("Selesai")
+print("Total EXEC ditemukan:", len(results))
+print("File:", output_file)

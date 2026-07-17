@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Mamen Cafe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        <style>
+        body { 
+            background: linear-gradient(rgba(241, 243, 246, 0.85), rgba(241, 243, 246, 0.85)), 
+                        url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1600') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', sans-serif; 
+        }
+        .bg-coffee-dark { background-color: #3e2723 !important; }
+        .stat-card { 
+            border: none; 
+            border-radius: 15px; 
+            overflow: hidden; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06); 
+            background: rgba(255, 255, 255, 0.9) !important;
+            backdrop-filter: blur(5px);
+        }
+        .table-card { 
+            border: none; 
+            border-radius: 15px; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05); 
+            background: rgba(255, 255, 255, 0.9) !important;
+            backdrop-filter: blur(5px);
+        }
+        .table { background: transparent !important; }
+    </style>
+    </style>
+</head>
+<body>
+
+    <!-- Navbar Admin -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-coffee-dark shadow sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand text-warning fw-bold" href="/admin"><i class="fa-solid fa-gears me-2"></i> ADMIN CONTROL</a>
+            <div class="navbar-nav ms-auto align-items-center">
+                <a class="btn btn-warning fw-bold btn-sm rounded-pill px-3 me-2" href="/admin/menu"><i class="fa-solid fa-box-open me-1"></i> Kelola Menu</a>
+                <a class="btn btn-info text-white fw-bold btn-sm rounded-pill px-3 me-3" href="/riwayat"><i class="fa-solid fa-bell-concierge me-1"></i> Antrean Dapur</a>
+                <a class="btn btn-danger btn-sm rounded-pill px-3" href="/logout"><i class="fa-solid fa-power-off"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Ringkasan Statistik -->
+    <div class="container mt-4">
+        <h3 class="fw-bold text-dark mb-4"><i class="fa-solid fa-chart-pie me-2"></i> Ringkasan Operasional Cafe</h3>
+        
+        <div class="row g-4 mb-5 text-center">
+            <div class="col-6 col-md-3">
+                <div class="card stat-card p-3 bg-white border-start border-primary border-4 h-100">
+                    <span class="text-muted small fw-bold d-block mb-1">VARIASI MENU</span>
+                    <h2 class="fw-bold text-primary m-0">{{ total_menu }}</h2>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card p-3 bg-white border-start border-success border-4 h-100">
+                    <span class="text-muted small fw-bold d-block mb-1">TOTAL ORDER</span>
+                    <h2 class="fw-bold text-success m-0">{{ total_pesanan }}</h2>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card p-3 bg-white border-start border-warning border-4 h-100">
+                    <span class="text-muted small fw-bold d-block mb-1">ANTREAN MASUK</span>
+                    <h2 class="fw-bold text-warning m-0">{{ pesanan_baru }}</h2>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card stat-card p-3 bg-white border-start border-danger border-4 h-100">
+                    <span class="text-muted small fw-bold d-block mb-1">TOTAL OMSET</span>
+                    <h3 class="fw-bold text-danger m-0" style="font-size: 1.35rem; line-height: 2.2rem;">Rp {{ "{:,}".format(pendapatan) }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5 Pesanan Terbaru -->
+        <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-history me-2"></i> 5 Transaksi Paling Terkini</h5>
+        <div class="card table-card p-3 bg-white">
+            <table class="table align-middle">
+                <thead>
+                    <tr class="text-secondary small border-bottom">
+                        <th>ID</th>
+                        <th>Pelanggan</th>
+                        <th>Nomor Meja</th>
+                        <th>Total Pembayaran</th>
+                        <th>Status Masak</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pesanan_terbaru %}
+                    <tr class="border-bottom-subtle">
+                        <td class="fw-bold py-2.5">#{{ p.id }}</td>
+                        <td><strong>{{ p.nama_pelanggan }}</strong></td>
+                        <td><span class="badge bg-light text-dark border">{{ p.no_meja }}</span></td>
+                        <td class="fw-bold">Rp {{ "{:,}".format(p.total) }}</td>
+                        <td><span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 small text-uppercase">{{ p.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+

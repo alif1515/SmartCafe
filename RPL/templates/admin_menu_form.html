@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if menu %}Edit Menu{% else %}Tambah Menu{% endif %} - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f6f4; font-family: 'Segoe UI', sans-serif; }
+        .form-card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="py-5">
+    <div class="container" style="max-width: 550px;">
+        <div class="d-flex align-items-center mb-4">
+            <a href="/admin/menu" class="btn btn-white bg-white rounded-circle shadow-sm me-3 text-dark px-2.5 py-2"><i class="fa-solid fa-chevron-left"></i></a>
+            <h3 class="fw-bold m-0 text-dark">{% if menu %}✏️ Form Modifikasi Item{% else %}➕ Form Input Item Baru{% endif %}</h3>
+        </div>
+
+        <div class="card form-card p-4 bg-white">
+            <form action="{% if menu %}/admin/menu/edit/{{ menu.id }}{% else %}/admin/menu/tambah{% endif %}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-secondary small fw-bold">Nama Item</label>
+                    <input type="text" name="nama" class="form-control shadow-sm" required value="{% if menu %}{{ menu.nama }}{% endif %}" placeholder="Contoh: Iced Hazelnut Latte">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-secondary small fw-bold">Kategori Menu</label>
+                    <select name="kategori" class="form-select shadow-sm">
+                        <option value="Kopi" {% if menu and menu.kategori == 'Kopi' %}selected{% endif %}>Kopi</option>
+                        <option value="Non-Kopi" {% if menu and menu.kategori == 'Non-Kopi' %}selected{% endif %}>Non-Kopi</option>
+                        <option value="Makanan" {% if menu and menu.kategori == 'Makanan' %}selected{% endif %}>Makanan</option>
+                        <option value="Dessert" {% if menu and menu.kategori == 'Dessert' %}selected{% endif %}>Dessert</option>
+                    </select>
+                </div>
+                <div class="row mb-3 g-3">
+                    <div class="col-6">
+                        <label class="form-label text-secondary small fw-bold">Harga Satuan (Rp)</label>
+                        <input type="number" name="harga" class="form-control shadow-sm" required value="{% if menu %}{{ menu.harga }}{% endif %}" placeholder="25000">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-secondary small fw-bold">Stok Sedia</label>
+                        <input type="number" name="stok" class="form-control shadow-sm" required value="{% if menu %}{{ menu.stok }}{% else %}50{% endif %}" placeholder="50">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-secondary small fw-bold">Icon / Gambar Emoji</label>
+                    <input type="text" name="gambar" class="form-control shadow-sm" placeholder="Contoh: 🧋, 🍩, ☕" value="{% if menu %}{{ menu.gambar }}{% endif %}">
+                    <small class="text-muted" style="font-size: 0.75rem;">Tip: Tekan tombol kombinasi `Win + .` (Windows) atau `Cmd + Ctrl + Space` (Mac) untuk memilih emoji.</small>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-secondary small fw-bold">Komposisi / Deskripsi Ringkas</label>
+                    <textarea name="deskripsi" class="form-control shadow-sm" rows="3" placeholder="Jelaskan detail menu di sini...">{% if menu %}{{ menu.deskripsi }}{% endif %}</textarea>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 py-2.5 rounded-pill fw-bold shadow-sm"><i class="fa-solid fa-floppy-disk me-1"></i> Simpan ke Database</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
